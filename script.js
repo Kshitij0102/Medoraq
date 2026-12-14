@@ -9,31 +9,15 @@
   const today = new Date();
   const todayKey = localDateKey(today);
   const page = document.body.dataset.page || "home";
-  const moduleData = [
-    { id: "general-anatomy", title: "General Anatomy", group: "Foundations", intro: "Build a shared vocabulary for describing body regions, orientation and anatomical relationships.", focus: ["Anatomical position and directional terms", "Planes, axes and common movements", "How to approach a regional anatomy topic"] },
-    { id: "upper-limb", title: "Upper Limb", group: "Regional anatomy", intro: "Start with the upper limb: its regions, skeleton and the way the arm, forearm and hand connect.", focus: ["Regions: arm, forearm and hand", "Humerus, radius, ulna and hand bones", "Shoulder, elbow and wrist joint landmarks"] },
-    { id: "lower-limb", title: "Lower Limb", group: "Regional anatomy", intro: "Study the lower limb by connecting its regions, bones and the joints that support standing and movement.", focus: ["Regions: gluteal region, thigh, leg and foot", "Hip bone, femur, patella, tibia, fibula and foot bones", "Hip, knee and ankle joint landmarks"] },
-    { id: "thorax", title: "Thorax", group: "Regional anatomy", intro: "Use this outline to organize revision of the thoracic wall, cavity and major regional relationships.", focus: ["Thoracic wall and surface landmarks", "Pleural cavities and lungs", "Mediastinum and heart overview"] },
-    { id: "abdomen", title: "Abdomen", group: "Regional anatomy", intro: "A structured starting point for the abdominal wall, peritoneal spaces and major organ regions.", focus: ["Abdominal wall and surface regions", "Peritoneum and organ relationships", "Major vessels and nerve pathways"] },
-    { id: "pelvis", title: "Pelvis & Perineum", group: "Regional anatomy", intro: "A regional outline for organizing pelvic bones, spaces and the perineal region.", focus: ["Pelvic skeleton and joints", "Pelvic cavity and floor", "Perineal spaces and contents"] },
-    { id: "head-neck", title: "Head & Neck", group: "Regional anatomy", intro: "Review this complex region by mapping its spaces, major structures and surface landmarks.", focus: ["Fascial spaces and triangles", "Major vessels and nerves", "Cranial cavity and sensory organs"] },
-    { id: "neuroanatomy", title: "Neuroanatomy", group: "Systems", intro: "A study outline for connecting the central nervous system with the pathways that carry information.", focus: ["Brain and spinal cord orientation", "Ascending and descending pathways", "Cranial nerves and key relationships"] },
-    { id: "histology", title: "Histology", group: "Microscopic anatomy", intro: "Organize microscopic anatomy revision around tissue recognition and structure-function links.", focus: ["Tissue patterns and cell arrangement", "Recognizing structures on slides", "Relating microscopic form to function"] },
-    { id: "embryology", title: "Embryology", group: "Developmental anatomy", intro: "A topic map for learning developmental sequences and relating them to adult anatomy.", focus: ["Early developmental stages", "Organ-system development", "Developmental timelines and clinical correlations"] }
-  ];
-  const notesData = [
-    { title: "Upper limb at a glance", tag: "Upper limb · Overview", text: "Study the upper limb in three regions: arm (shoulder to elbow), forearm (elbow to wrist) and hand (distal to the wrist). Each upper limb has 30 bones." },
-    { title: "Radius and ulna", tag: "Upper limb · Osteology", text: "In anatomical position, the radius is on the lateral, thumb side of the forearm; the ulna is medial. The humerus is the single bone of the arm." },
-    { title: "Bones of the hand", tag: "Upper limb · Hand", text: "The hand contains 8 carpal bones, 5 metacarpals and 14 phalanges. The thumb has two phalanges; each other digit has three." },
-    { title: "Quick joint map", tag: "Upper limb · Joints", text: "The humeral head meets the scapula at the shoulder. At the elbow, the humerus articulates with the forearm bones. The wrist joint is formed at the distal radius and carpal bones." }
-  ];
-  const questions = [
-    { id: "q1", topic: "Osteology", prompt: "In the anatomical position, which forearm bone lies on the thumb side?", options: ["Ulna", "Radius", "Humerus", "Scaphoid"], answer: 1, explanation: "The radius is lateral, on the thumb side, in anatomical position; the ulna is medial." },
-    { id: "q2", topic: "Osteology", prompt: "Which bone is the single bone of the arm, between the shoulder and elbow?", options: ["Radius", "Scapula", "Humerus", "Ulna"], answer: 2, explanation: "The humerus is the single bone of the upper arm and articulates with the forearm bones at the elbow." },
-    { id: "q3", topic: "Hand", prompt: "How many carpal bones are there in one hand?", options: ["5", "7", "8", "14"], answer: 2, explanation: "The carpal bones form the base of the hand and are arranged in two rows of four." },
-    { id: "q4", topic: "Hand", prompt: "How many phalanges are present in the thumb?", options: ["1", "2", "3", "4"], answer: 1, explanation: "The thumb has a proximal and a distal phalanx." },
-    { id: "q5", topic: "Joints", prompt: "Which forearm bone articulates with carpal bones at the wrist joint?", options: ["Ulna", "Radius", "Humerus", "Both radius and ulna equally"], answer: 1, explanation: "The distal radius articulates with carpal bones to form the radiocarpal (wrist) joint." }
-  ];
+  const anatomyData = window.MEDORAQ_ANATOMY_DATA || {};
+  const moduleData = Array.isArray(anatomyData.topics) ? anatomyData.topics : [];
+  const notesData = Array.isArray(anatomyData.notes) ? anatomyData.notes : [];
+  const questions = (Array.isArray(anatomyData.mcqs) ? anatomyData.mcqs : []).map(function (question) {
+    return Object.assign({}, question, { options: shuffleOptions(question.options || []) });
+  });
+  const practiceQuestions = Array.isArray(anatomyData.practiceQuestions) ? anatomyData.practiceQuestions : [];
+  const clinicalCases = Array.isArray(anatomyData.clinicalCases) ? anatomyData.clinicalCases : [];
+  const tutorReplies = Array.isArray(anatomyData.tutorReplies) ? anatomyData.tutorReplies : [];
   const goals = [
     { id: "topic", label: "Read one Anatomy topic" },
     { id: "quiz", label: "Answer 5 Anatomy MCQs" },
@@ -62,6 +46,21 @@
   function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.saved)); } catch (_) { /* local storage may be unavailable */ } }
   function esc(value) {
     return String(value).replace(/[&<>"']/g, function (char) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char]; });
+  }
+  function shuffleOptions(options) {
+    const shuffled = options.slice();
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const item = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = item;
+    }
+    return shuffled;
+  }
+  function sourceLinksMarkup(sources, prefix) {
+    const links = (sources || []).filter(function (source) { return source && source.url && source.label; });
+    if (!links.length) return "";
+    return '<p class="source-note">' + (prefix || "Source") + ': ' + links.map(function (source) {
+      return '<a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(source.label) + '</a>';
+    }).join(" · ") + '.</p>';
   }
   function icon(name, extra) { return '<i data-lucide="' + name + '"' + (extra || "") + ' aria-hidden="true"></i>'; }
   function completedTopics() { return Array.isArray(state.saved.completedTopics) ? state.saved.completedTopics : []; }
@@ -99,10 +98,10 @@
     const header = document.getElementById("top-header");
     const rail = document.getElementById("widgets-sidebar");
     if (sidebar) {
-      sidebar.innerHTML = '<a class="brand" href="index.html" aria-label="Medoraq home"><span class="brand-mark">' + icon("activity") + '</span><span class="brand-copy"><strong>medoraq</strong><small>Study smarter. Heal bigger.</small></span></a><div class="nav-label">Workspace</div><nav class="nav-menu" aria-label="Main navigation">' + navItems.map(function (item) { return '<a class="nav-item' + (item[0] === page ? " active" : "") + '" href="' + item[1] + '"' + (item[0] === page ? ' aria-current="page"' : "") + '>' + icon(item[3]) + '<span>' + item[2] + '</span>' + (item[0] === "tutor" ? '<span class="nav-soon">Demo</span>' : "") + '</a>'; }).join("") + '</nav><div class="sidebar-bottom"><div class="sidebar-note">' + icon("sparkles") + '<p>One topic at a time. You’ve got this.</p></div><span class="version-label">MEDORAQ · ANATOMY PREVIEW</span></div>';
+      sidebar.innerHTML = '<button class="sidebar-close icon-button" id="sidebar-close" type="button" aria-label="Close navigation">' + icon("x") + '</button><a class="brand" href="index.html" aria-label="Medoraq home"><span class="brand-mark">' + icon("activity") + '</span><span class="brand-copy"><strong>medoraq</strong><small>Study smarter. Heal bigger.</small></span></a><div class="nav-label">Workspace</div><nav class="nav-menu" aria-label="Main navigation">' + navItems.map(function (item) { return '<a class="nav-item' + (item[0] === page ? " active" : "") + '" href="' + item[1] + '"' + (item[0] === page ? ' aria-current="page"' : "") + '>' + icon(item[3]) + '<span>' + item[2] + '</span>' + (item[0] === "tutor" ? '<span class="nav-soon">Demo</span>' : "") + '</a>'; }).join("") + '</nav><div class="sidebar-bottom"><div class="sidebar-note">' + icon("sparkles") + '<p>One topic at a time. You’ve got this.</p></div><span class="version-label">MEDORAQ · ANATOMY PREVIEW</span></div>';
     }
     if (header) {
-      header.innerHTML = '<button class="mobile-menu icon-button" id="mobile-menu" aria-label="Open navigation" aria-expanded="false">' + icon("menu") + '</button><form class="search-bar" id="search-form" action="search.html" method="get" role="search"><i data-lucide="search" aria-hidden="true"></i><input id="global-search" name="q" type="search" aria-label="Search Anatomy" placeholder="Search topics, notes and questions…" autocomplete="off"><button class="search-submit" type="submit" aria-label="Search">' + icon("arrow-right") + '</button><kbd>Ctrl K</kbd></form><div class="header-actions"><button class="icon-button" id="notification-button" aria-label="Notifications" aria-expanded="false">' + icon("bell") + '<span class="notification-dot"></span></button><div class="profile-chip"><span class="avatar" aria-hidden="true">G</span><span class="profile-copy"><strong>Guest learner</strong><small>Progress on this device</small></span>' + icon("chevron-down") + '</div></div><div class="popover" id="notification-popover" hidden><strong>You’re all caught up</strong><span>Your Anatomy progress is saved on this device.</span></div>';
+      header.innerHTML = '<button class="mobile-menu icon-button" id="mobile-menu" aria-label="Open navigation" aria-expanded="false">' + icon("menu") + '</button><form class="search-bar" id="search-form" action="search.html" method="get" role="search"><i data-lucide="search" aria-hidden="true"></i><input id="global-search" name="q" type="search" aria-label="Search Anatomy and Drug Info" placeholder="Search topics, notes, questions and drugs…" autocomplete="off"><button class="search-submit" type="submit" aria-label="Search">' + icon("arrow-right") + '</button><kbd>Ctrl K</kbd></form><div class="header-actions"><button class="icon-button" id="notification-button" aria-label="Notifications" aria-expanded="false">' + icon("bell") + '</button><div class="profile-chip"><span class="avatar" aria-hidden="true">G</span><span class="profile-copy"><strong>Guest learner</strong><small>Progress on this device</small></span>' + icon("chevron-down") + '</div></div><div class="popover" id="notification-popover" hidden><strong>You’re all caught up</strong><span>Your Anatomy progress is saved on this device.</span></div>';
     }
     if (rail) {
       rail.innerHTML = '<div class="widget-head"><div><span class="eyebrow">YOUR SPACE</span><h2>Study rhythm</h2></div><span class="widget-avatar">' + icon("activity") + '</span></div><section class="widget streak-widget" aria-labelledby="streak-title"><div class="widget-heading"><div><span class="widget-kicker">CONSISTENCY</span><h3 id="streak-title">Study streak</h3></div><span class="streak-badge">' + icon("flame") + '<strong id="streak-count">0</strong><small>days</small></span></div><div class="streak-days" id="streak-days" aria-label="Study activity for the last seven days"></div><p class="widget-footnote" id="streak-caption">Complete a topic or quiz to start your streak.</p></section><section class="widget goals-widget" aria-labelledby="goals-title"><div class="widget-heading"><div><span class="widget-kicker">SMALL WINS</span><h3 id="goals-title">Today’s goals</h3></div><span class="goal-status" id="goal-status">0/4</span></div><div class="goal-progress"><span id="goal-progress-fill"></span></div><ul class="goal-list" id="goal-list"></ul></section><section class="widget progress-widget" aria-labelledby="progress-title"><div class="widget-heading"><div><span class="widget-kicker">SUBJECT PROGRESS</span><h3 id="progress-title">Anatomy</h3></div><span class="anatomy-icon">' + icon("bone") + '</span></div><div class="progress-number"><strong id="subject-progress">0%</strong><span>topics completed</span></div><div class="progress-bar" role="progressbar" aria-label="Anatomy topics completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="subject-progress-fill"></span></div><a class="text-button" href="study.html">Continue Anatomy ' + icon("arrow-up-right") + '</a></section><div class="quote-card">' + icon("quote") + '<p>“Small steps today, a better doctor tomorrow.”</p><span>Medoraq study note</span></div>';
@@ -163,14 +162,8 @@
 
   function topicMarkup(module) {
     const upper = module.id === "upper-limb";
-    const lower = module.id === "lower-limb";
-    const facts = upper
-      ? ["The humerus is the single bone of the arm.", "The radius is lateral (thumb side) and the ulna is medial in anatomical position.", "The hand has 8 carpals, 5 metacarpals and 14 phalanges."]
-      : lower
-        ? ["The femur is the bone of the thigh.", "The tibia is medial and the fibula is lateral in anatomical position.", "The foot has 7 tarsals, 5 metatarsals and 14 phalanges."]
-        : ["Start with orientation and surface landmarks.", "Use a labeled diagram to map relationships.", "Finish with active recall from your course notes."];
     const done = completedTopics().includes(module.id);
-    return '<span class="eyebrow">' + esc(module.group) + ' · STUDY OUTLINE</span><h2>' + esc(module.title) + '</h2><p>' + esc(module.intro) + '</p><div class="topic-columns"><div class="topic-box"><h3>Revision checklist</h3><ul>' + module.focus.map(function (item) { return '<li>' + esc(item) + '</li>'; }).join("") + '</ul></div><div class="topic-box"><h3>' + (upper || lower ? "Quick recall" : "How to study this topic") + '</h3><ul>' + facts.map(function (item) { return '<li>' + esc(item) + '</li>'; }).join("") + '</ul></div></div><div class="topic-actions"><button class="button button-primary" data-action="complete-topic" data-topic="' + module.id + '" ' + (done ? "disabled" : "") + '>' + (done ? icon("check") + ' Completed' : 'Mark topic complete ' + icon("check")) + '</button><a class="button button-secondary" href="notes.html">Open revision notes ' + icon("notebook-pen") + '</a><a class="button button-secondary" href="mcqs.html">Practice MCQs ' + icon("arrow-right") + '</a></div>' + (upper ? '<p class="source-note">Fact check / further reading: <a href="https://openstax.org/books/anatomy-and-physiology/pages/8-2-bones-of-the-upper-limb" target="_blank" rel="noopener noreferrer">OpenStax — Bones of the Upper Limb</a>.</p>' : '');
+    return '<span class="eyebrow">' + esc(module.group) + ' · STUDY OUTLINE</span><h2>' + esc(module.title) + '</h2><p>' + esc(module.intro) + '</p><div class="topic-columns"><div class="topic-box"><h3>Revision checklist</h3><ul>' + module.focus.map(function (item) { return '<li>' + esc(item) + '</li>'; }).join("") + '</ul></div><div class="topic-box"><h3>' + (upper ? "Quick recall" : "How to study this topic") + '</h3><ul>' + module.recall.map(function (item) { return '<li>' + esc(item) + '</li>'; }).join("") + '</ul></div></div><div class="topic-actions"><button class="button button-primary" data-action="complete-topic" data-topic="' + esc(module.id) + '" ' + (done ? "disabled" : "") + '>' + (done ? icon("check") + ' Completed' : 'Mark topic complete ' + icon("check")) + '</button>' + (upper ? '<a class="button button-secondary" href="notes.html">Open revision notes ' + icon("notebook-pen") + '</a><a class="button button-secondary" href="mcqs.html">Practice MCQs ' + icon("arrow-right") + '</a>' : '<span class="topic-coming-soon">Coming soon</span>') + '</div>' + sourceLinksMarkup(module.sources, "Fact check / further reading");
   }
   function showStudyTopic(id, addHistory) {
     const module = moduleData.find(function (item) { return item.id === id; });
@@ -203,21 +196,68 @@
     const answered = quiz.selected !== null;
     const options = question.options.map(function (option, index) {
       let status = "";
-      if (answered && index === question.answer) status = " correct";
-      else if (answered && index === quiz.selected) status = " incorrect";
-      return '<button class="quiz-option' + status + '" data-option="' + index + '" ' + (answered ? "disabled" : "") + '><span class="option-letter">' + String.fromCharCode(65 + index) + '</span><span>' + esc(option) + '</span></button>';
+      if (answered && option === question.answer) status = " correct";
+      else if (answered && option === quiz.selected) status = " incorrect";
+      return '<button class="quiz-option' + status + '" data-option="' + esc(option) + '" ' + (answered ? "disabled" : "") + '><span class="option-letter">' + String.fromCharCode(65 + index) + '</span><span>' + esc(option) + '</span></button>';
     }).join("");
-    container.innerHTML = '<div class="page-heading"><div><span class="eyebrow">ANATOMY · MCQ PRACTICE</span><h1>Upper Limb quick quiz</h1><p>Five questions · one answer at a time · explanations after each response.</p></div></div><section class="quiz-card"><div class="quiz-progress"><span>Question ' + (quiz.index + 1) + ' of ' + questions.length + '</span><span>' + quiz.score + ' correct so far</span></div><div class="progress-bar"><span style="width:' + ((quiz.index + 1) / questions.length * 100) + '%"></span></div><h2>' + esc(question.prompt) + '</h2><div class="option-list">' + options + '</div>' + (answered ? '<div class="quiz-feedback" role="status"><strong>' + (quiz.selected === question.answer ? "Correct." : "Not quite.") + '</strong> ' + esc(question.explanation) + '</div>' : '') + '<div class="quiz-controls"><span class="widget-footnote">Your quiz activity is stored only in this browser.</span>' + (answered ? '<button class="button button-primary" data-action="next-question">' + (quiz.index === questions.length - 1 ? "See score" : "Next question") + ' ' + icon("arrow-right") + '</button>' : '') + '</div></section>';
+    container.innerHTML = '<div class="page-heading"><div><span class="eyebrow">ANATOMY · MCQ PRACTICE</span><h1>Upper Limb quick quiz</h1><p>' + questions.length + ' questions · one answer at a time · explanations after each response.</p></div></div><section class="quiz-card"><div class="quiz-progress"><span>Question ' + (quiz.index + 1) + ' of ' + questions.length + '</span><span>' + quiz.score + ' correct so far</span></div><div class="progress-bar"><span style="width:' + ((quiz.index + 1) / questions.length * 100) + '%"></span></div><h2>' + esc(question.prompt) + '</h2><div class="option-list">' + options + '</div>' + (answered ? '<div class="quiz-feedback" role="status"><strong>' + (quiz.selected === question.answer ? "Correct." : "Not quite.") + '</strong> ' + esc(question.explanation) + '</div>' + sourceLinksMarkup(question.source ? [question.source] : [], "Source") : '') + '<div class="quiz-controls"><span class="widget-footnote">Your quiz activity is stored only in this browser.</span>' + (answered ? '<button class="button button-primary" data-action="next-question">' + (quiz.index === questions.length - 1 ? "See score" : "Next question") + ' ' + icon("arrow-right") + '</button>' : '') + '</div></section>';
     refreshIcons();
   }
 
+  function renderNotes() {
+    const target = document.getElementById("notes-list");
+    if (!target) return;
+    target.innerHTML = notesData.map(function (note) {
+      return '<article class="note-card" id="' + esc(note.id) + '"><span class="note-tag">' + esc(note.tag) + '</span><h3>' + esc(note.title) + '</h3><p>' + esc(note.text) + '</p>' + sourceLinksMarkup(note.sources, "Source") + '</article>';
+    }).join("");
+    refreshIcons();
+  }
+  function renderPracticeQuestions() {
+    const target = document.getElementById("practice-question-list");
+    if (!target) return;
+    target.innerHTML = practiceQuestions.map(function (question, index) {
+      const answerId = "answer-" + esc(question.id);
+      return '<article class="question-card" id="' + esc(question.id) + '" data-question-topic="' + esc(question.topic.toLowerCase()) + '"><div class="question-meta"><span>ANATOMY · ' + esc(question.topic.toUpperCase()) + '</span><span>Practice ' + String(index + 1).padStart(2, "0") + '</span></div><h3>' + esc(question.prompt) + '</h3><button class="answer-toggle" data-reveal="' + answerId + '" aria-expanded="false">Show answer and explanation</button><div id="' + answerId + '" hidden class="answer-panel"><strong>' + esc(question.answer) + '</strong> ' + esc(question.explanation) + sourceLinksMarkup(question.source ? [question.source] : [], "Source") + '</div></article>';
+    }).join("");
+  }
+  function renderClinicalCases() {
+    const target = document.getElementById("clinical-case-list");
+    if (!target) return;
+    if (!clinicalCases.length) {
+      target.innerHTML = '<div class="empty-state">Clinical cases will appear here when your friend shares them.</div>';
+      return;
+    }
+    target.innerHTML = clinicalCases.map(function (item, index) {
+      const answerId = "case-answer-" + item.id;
+      return '<article class="case-card" id="' + esc(item.id) + '"><div class="question-meta"><span>' + esc((item.topic || "Anatomy").toUpperCase()) + ' · EDUCATIONAL CASE</span><span>Case ' + String(index + 1).padStart(2, "0") + '</span></div><h2>' + esc(item.title) + '</h2><p>' + esc(item.case) + '</p><p><strong>Question:</strong> ' + esc(item.question) + '</p><div class="case-answer"><button class="button button-secondary" data-action="case-answer" data-answer-id="' + esc(answerId) + '" aria-expanded="false">Show answer</button><button class="button button-quiet" data-action="complete-case">Mark case explored ' + icon("check") + '</button></div><div id="' + esc(answerId) + '" class="answer-panel" hidden><strong>' + esc(item.answer) + '</strong> ' + esc(item.explanation) + sourceLinksMarkup(item.source ? [item.source] : [], "Source") + '</div></article>';
+    }).join("");
+    refreshIcons();
+  }
   function searchItems(query) {
-    const needle = query.toLowerCase();
+    const needle = query.trim().toLowerCase();
     const results = [];
     if (!needle) return results;
-    moduleData.forEach(function (module) { if ((module.title + " " + module.group + " " + module.intro + " " + module.focus.join(" ")).toLowerCase().includes(needle)) results.push({ title: module.title, type: "Study outline", detail: module.intro, href: "study.html?topic=" + encodeURIComponent(module.id), icon: "book-open" }); });
-    notesData.forEach(function (note) { if ((note.title + " " + note.tag + " " + note.text).toLowerCase().includes(needle)) results.push({ title: note.title, type: "Quick note", detail: note.text, href: "notes.html", icon: "notebook-pen" }); });
-    questions.forEach(function (question) { if ((question.prompt + " " + question.options.join(" ") + " " + question.explanation).toLowerCase().includes(needle)) results.push({ title: question.prompt, type: "Practice question", detail: question.explanation, href: "pyqs.html", icon: "circle-help" }); });
+    moduleData.forEach(function (module) {
+      const searchable = [module.title, module.group, module.intro].concat(module.focus || [], module.recall || []).join(" ").toLowerCase();
+      if (searchable.includes(needle)) results.push({ title: module.title, type: "Study outline", detail: module.intro, href: "study.html?topic=" + encodeURIComponent(module.id), icon: "book-open" });
+    });
+    notesData.forEach(function (note) {
+      if ((note.title + " " + note.tag + " " + note.text).toLowerCase().includes(needle)) results.push({ title: note.title, type: "Quick note", detail: note.text, href: "notes.html#" + encodeURIComponent(note.id), icon: "notebook-pen" });
+    });
+    questions.forEach(function (question) {
+      if ((question.prompt + " " + question.options.join(" ") + " " + question.explanation).toLowerCase().includes(needle)) results.push({ title: question.prompt, type: question.type === "clinical-scenario" ? "Clinical scenario MCQ" : "Anatomy MCQ", detail: question.explanation, href: "mcqs.html", icon: "circle-help" });
+    });
+    practiceQuestions.forEach(function (question) {
+      if ((question.prompt + " " + question.answer + " " + question.explanation).toLowerCase().includes(needle)) results.push({ title: question.prompt, type: "Practice question", detail: question.explanation, href: "pyqs.html#" + encodeURIComponent(question.id), icon: "circle-help" });
+    });
+    clinicalCases.forEach(function (item) {
+      if ((item.title + " " + item.case + " " + item.question + " " + item.answer + " " + item.explanation).toLowerCase().includes(needle)) results.push({ title: item.title, type: "Clinical case", detail: item.question, href: "cases.html#" + encodeURIComponent(item.id), icon: "stethoscope" });
+    });
+    allDrugs().forEach(function (item) {
+      const drug = item.drug;
+      const searchable = [drug.name, drug.labelName, drug.class, drug.mechanism, drug.effects, drug.uses, drug.adverse, drug.cautions, drug.kinetics, drug.pearl, item.category.title, item.category.curriculum].join(" ").toLowerCase();
+      if (searchable.includes(needle)) results.push({ title: drug.name, type: "Drug Info", detail: drug.class + " · " + item.category.title, href: "drugs.html?drug=" + encodeURIComponent(drug.id), icon: "pill" });
+    });
     return results;
   }
   function renderSearch() {
@@ -227,17 +267,13 @@
     const results = searchItems(query);
     const target = document.getElementById("search-results");
     if (!target) return;
-    target.innerHTML = '<div class="page-heading"><div><span class="eyebrow">SEARCH · ANATOMY</span><h1>Results for “' + esc(query) + '”</h1><p>' + results.length + ' matching study item' + (results.length === 1 ? "" : "s") + ' across Anatomy outlines, notes and practice questions.</p></div></div>' + (results.length ? '<div class="question-list">' + results.map(function (item) { return '<a class="resource-card" href="' + item.href + '"><span class="resource-icon">' + icon(item.icon) + '</span><div><span class="note-tag">' + item.type + '</span><h3>' + esc(item.title) + '</h3><p>' + esc(item.detail) + '</p></div></a>'; }).join("") + '</div>' : '<div class="empty-state">' + icon("search-x") + '<strong>' + (query ? "No Anatomy results found." : "Type a term in the search bar above.") + '</strong><br>Try a topic such as “radius”, “hand” or “humerus”.</div>');
+    target.innerHTML = '<div class="page-heading"><div><span class="eyebrow">SEARCH · ANATOMY &amp; DRUG INFO</span><h1>Results for “' + esc(query) + '”</h1><p>' + results.length + ' matching study item' + (results.length === 1 ? "" : "s") + ' across Anatomy and Drug Info.</p></div></div>' + (results.length ? '<div class="question-list">' + results.map(function (item) { return '<a class="resource-card" href="' + esc(item.href) + '"><span class="resource-icon">' + icon(item.icon) + '</span><div><span class="note-tag">' + esc(item.type) + '</span><h3>' + esc(item.title) + '</h3><p>' + esc(item.detail) + '</p></div></a>'; }).join("") + '</div>' : '<div class="empty-state">' + icon("search-x") + '<strong>' + (query ? "No matching results found." : "Type a term in the search bar above.") + '</strong><br>Try a term such as “radius”, “hand” or a drug name.</div>');
     refreshIcons();
   }
   function tutorReply(text) {
     const q = text.toLowerCase();
-    if (q.includes("radius") || q.includes("ulna") || q.includes("forearm")) return "In anatomical position, the radius is on the lateral (thumb) side of the forearm and the ulna is medial.";
-    if (q.includes("humerus") || q.includes("arm bone")) return "The humerus is the single bone of the arm, between the shoulder and elbow.";
-    if (q.includes("carpal") || q.includes("wrist bone")) return "There are eight carpal bones, arranged in two rows of four.";
-    if (q.includes("thumb") || q.includes("phalange")) return "The thumb has two phalanges. The other digits each have three.";
-    if (q.includes("hand") || q.includes("30 bones")) return "The hand has 8 carpals, 5 metacarpals and 14 phalanges. The whole upper limb has 30 bones.";
-    return "This demo FAQ covers the radius, ulna, humerus, carpal bones and thumb. Try asking about one of those topics.";
+    const reply = tutorReplies.find(function (item) { return item.keywords.some(function (keyword) { return q.includes(keyword); }); });
+    return reply ? reply.reply : "This demo FAQ covers upper-limb bones and regions. Try asking about a topic from the study outline.";
   }
   function filterQuestions(filter) {
     document.querySelectorAll("[data-question-topic]").forEach(function (card) { card.hidden = filter !== "all" && card.dataset.questionTopic !== filter; });
@@ -374,8 +410,16 @@
   const topicQuery = page === "study" ? new URLSearchParams(window.location.search).get("topic") : null;
   if (topicQuery) showStudyTopic(topicQuery, false);
   if (page === "mcqs") renderQuiz();
+  if (page === "notes") renderNotes();
+  if (page === "pyqs") renderPracticeQuestions();
+  if (page === "cases") renderClinicalCases();
   if (page === "search") renderSearch();
-  if (page === "drugs") renderDrugLibrary();
+  if (page === "drugs") {
+    const requestedDrugId = new URLSearchParams(window.location.search).get("drug");
+    const requestedDrug = allDrugs().find(function (item) { return item.drug.id === requestedDrugId; });
+    if (requestedDrug) { drugState.category = requestedDrug.category.id; drugState.drug = requestedDrug.drug.id; }
+    renderDrugLibrary();
+  }
 
   document.addEventListener("click", function (event) {
     const drugCategoryButton = event.target.closest("[data-drug-category]");
@@ -423,7 +467,7 @@
     const option = event.target.closest("[data-option]");
     if (option && page === "mcqs" && state.quiz.selected === null) {
       const question = questions[state.quiz.index];
-      state.quiz.selected = Number(option.dataset.option);
+      state.quiz.selected = option.dataset.option;
       if (state.quiz.selected === question.answer) state.quiz.score += 1;
       state.saved.questionsAnswered = Number(state.saved.questionsAnswered || 0) + 1;
       if (state.quiz.selected === question.answer) state.saved.correctAnswers = Number(state.saved.correctAnswers || 0) + 1;
@@ -442,10 +486,14 @@
       else { state.quiz.index += 1; state.quiz.selected = null; }
       renderQuiz();
     } else if (action.dataset.action === "restart-quiz") {
+      questions.forEach(function (question) { question.options = shuffleOptions(question.options); });
       state.quiz = { index: 0, selected: null, score: 0, finished: false }; renderQuiz();
     } else if (action.dataset.action === "case-answer") {
-      const panel = document.getElementById("case-answer-panel");
-      panel.hidden = !panel.hidden; action.textContent = panel.hidden ? "Reveal answer" : "Hide answer";
+      const panel = document.getElementById(action.dataset.answerId);
+      if (!panel) return;
+      panel.hidden = !panel.hidden;
+      action.setAttribute("aria-expanded", String(!panel.hidden));
+      action.textContent = panel.hidden ? "Show answer" : "Hide answer";
     } else if (action.dataset.action === "complete-case") {
       setGoal("case", true); recordActivity(); action.innerHTML = icon("check") + " Case explored"; action.disabled = true; refreshIcons();
     } else if (action.dataset.action === "review-notes") {
@@ -460,10 +508,21 @@
     if (!query) { event.preventDefault(); document.getElementById("global-search").focus(); }
   });
   const mobileMenu = document.getElementById("mobile-menu");
+  const sidebar = document.getElementById("sidebar");
+  function setMobileMenuOpen(open) {
+    if (!sidebar || !mobileMenu) return;
+    sidebar.classList.toggle("open", open);
+    mobileMenu.setAttribute("aria-expanded", String(open));
+  }
   if (mobileMenu) mobileMenu.addEventListener("click", function () {
-    const sidebar = document.getElementById("sidebar");
-    const open = !sidebar.classList.contains("open");
-    sidebar.classList.toggle("open", open); this.setAttribute("aria-expanded", String(open));
+    setMobileMenuOpen(!sidebar.classList.contains("open"));
+  });
+  const sidebarClose = document.getElementById("sidebar-close");
+  if (sidebarClose) sidebarClose.addEventListener("click", function () { setMobileMenuOpen(false); });
+  document.addEventListener("click", function (event) {
+    if (sidebar && sidebar.classList.contains("open") && !sidebar.contains(event.target) && (!mobileMenu || !mobileMenu.contains(event.target))) {
+      setMobileMenuOpen(false);
+    }
   });
   const notificationButton = document.getElementById("notification-button");
   if (notificationButton) notificationButton.addEventListener("click", function () {
@@ -477,7 +536,11 @@
     renderDrugLibrary();
   });
   document.addEventListener("keydown", function (event) {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); document.getElementById("global-search").focus(); }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      const searchTarget = page === "drugs" ? document.getElementById("drug-search") : document.getElementById("global-search");
+      if (searchTarget) searchTarget.focus();
+    }
     if (event.key === "Escape") {
       const sidebar = document.getElementById("sidebar");
       const button = document.getElementById("mobile-menu");
