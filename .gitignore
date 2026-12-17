@@ -1,0 +1,8 @@
+# Local academic project files are not part of the Medoraq website.
+/Projects(major minor)/
+
+# Common operating-system and editor files.
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

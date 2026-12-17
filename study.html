@@ -1,20 +1,116 @@
 <!DOCTYPE html>
-<html lang="en-IN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Explore a general Anatomy study map and topic outlines for MBBS revision."><meta name="theme-color" content="#f4f8f8"><meta name="theme-color" content="#101916" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark"><link rel="icon" type="image/svg+xml" href="favicon.svg"><title>Medoraq — Anatomy Study</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><script src="https://unpkg.com/lucide@1.89.0" defer></script><script src="anatomy-data.js" defer></script><script src="script.js" defer></script></head>
-<body data-page="study"><div class="app-container"><aside class="sidebar" id="sidebar"></aside><main class="main-content"><header class="top-header" id="top-header"></header><div class="page-content" id="page-content">
-  <div class="page-heading"><div><span class="eyebrow">ANATOMY · STUDY</span><h1>Anatomy study map</h1><p>Choose a topic to open its study outline. Other MBBS subjects will appear here when they are ready.</p></div><a class="button button-secondary" href="index.html"><i data-lucide="arrow-left"></i> Dashboard</a></div>
-  <div class="anatomy-banner"><span class="subject-symbol"><i data-lucide="bone"></i></span><div><h2>Anatomy <span class="status-pill">Available</span></h2><p><span data-progress-text>0 of 10 topics complete</span> · progress saved on this device · <span data-progress-percent>0%</span> complete</p></div></div>
-  <div class="section-heading"><div><h2>Topics</h2><p>Start with an outline, then use your class notes for detailed revision.</p></div></div>
-  <div class="module-grid">
-    <button class="module-card available" data-topic-open="general-anatomy"><span class="card-topline"><span class="module-number">01</span><span class="status-pill">Foundations</span></span><h3>General Anatomy</h3><p>Orientation, terminology and common movements.</p><span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span></button>
-    <button class="module-card available" data-topic-open="upper-limb"><span class="card-topline"><span class="module-number">02</span><span class="status-pill">Regional anatomy</span></span><h3>Upper Limb</h3><p>Regions, skeleton and key joint landmarks.</p><span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span></button>
-    <button class="module-card available" data-topic-open="lower-limb"><span class="card-topline"><span class="module-number">03</span><span class="status-pill">Regional anatomy</span></span><h3>Lower Limb</h3><p>Regions, bones and key joint landmarks.</p><span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span></button>
-    <button class="module-card available" data-topic-open="thorax"><span class="card-topline"><span class="module-number">04</span><span class="status-pill">Regional anatomy</span></span><h3>Thorax</h3><p>Thoracic wall, cavity and regional relationships.</p><span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span></button>
-    <button class="module-card available" data-topic-open="abdomen"><span class="card-topline"><span class="module-number">05</span><span class="status-pill">Regional anatomy</span></span><h3>Abdomen</h3><p>Abdominal wall, peritoneum and organ regions.</p><span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span></button>
-    <button class="module-card available" data-topic-open="pelvis"><span class="card-topline"><span class="module-number">06</span><span class="status-pill">Regional anatomy</span></span><h3>Pelvis &amp; Perineum</h3><p>Pelvic skeleton, cavity and perineal region.</p><span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span></button>
-    <button class="module-card available" data-topic-open="head-neck"><span class="card-topline"><span class="module-number">07</span><span class="status-pill">Regional anatomy</span></span><h3>Head &amp; Neck</h3><p>Spaces, major structures and surface landmarks.</p><span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span></button>
-    <button class="module-card available" data-topic-open="neuroanatomy"><span class="card-topline"><span class="module-number">08</span><span class="status-pill">Systems</span></span><h3>Neuroanatomy</h3><p>Central nervous system and key pathways.</p><span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span></button>
-    <button class="module-card available" data-topic-open="histology"><span class="card-topline"><span class="module-number">09</span><span class="status-pill">Microscopic anatomy</span></span><h3>Histology</h3><p>Tissue patterns and structure-function links.</p><span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span></button>
-    <button class="module-card available" data-topic-open="embryology"><span class="card-topline"><span class="module-number">10</span><span class="status-pill">Developmental anatomy</span></span><h3>Embryology</h3><p>Developmental sequences and adult anatomy.</p><span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span></button>
-  </div>
-  <section class="topic-panel" id="topic-detail" hidden></section>
-</div><footer class="app-footer"><span>Independent educational preview · Not medical advice</span><span>Medoraq · <a href="about.html">About &amp; privacy</a></span></footer></main><aside class="widgets-sidebar" id="widgets-sidebar"></aside></div></body></html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explore a general Anatomy study map and topic outlines for MBBS revision.">
+    <meta name="theme-color" content="#f4f8f8">
+    <meta name="theme-color" content="#101916" media="(prefers-color-scheme: dark)">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <title>Medoraq — Anatomy Study</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@1.89.0" defer=""></script>
+    <script src="anatomy-data.js" defer=""></script>
+    <script src="script.js" defer=""></script>
+  </head>
+  <body data-page="study">
+    <div class="app-container">
+      <aside class="sidebar" id="sidebar"></aside>
+      <main class="main-content">
+        <header class="top-header" id="top-header"></header>
+        <div class="page-content" id="page-content">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">ANATOMY · STUDY</span>
+              <h1>Anatomy study map</h1>
+              <p>Choose a topic to open its study outline. Other MBBS subjects will appear here when they are ready.</p>
+            </div>
+            <a class="button button-secondary" href="index.html"><i data-lucide="arrow-left"></i> Dashboard</a>
+          </div>
+          <div class="anatomy-banner">
+            <span class="subject-symbol"><i data-lucide="bone"></i></span>
+            <div>
+              <h2>Anatomy <span class="status-pill">Available</span></h2>
+              <p><span data-progress-text="">0 of 10 topics complete</span> · progress saved on this device · <span data-progress-percent="">0%</span> complete</p>
+            </div>
+          </div>
+          <div class="section-heading">
+            <div>
+              <h2>Topics</h2>
+              <p>Start with an outline, then use your class notes for detailed revision.</p>
+            </div>
+          </div>
+          <div class="module-grid">
+            <button class="module-card available" data-topic-open="general-anatomy">
+              <span class="card-topline"><span class="module-number">01</span><span class="status-pill">Foundations</span></span>
+              <h3>General Anatomy</h3>
+              <p>Orientation, terminology and common movements.</p>
+              <span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span>
+            </button>
+            <button class="module-card available" data-topic-open="upper-limb">
+              <span class="card-topline"><span class="module-number">02</span><span class="status-pill">Regional anatomy</span></span>
+              <h3>Upper Limb</h3>
+              <p>Regions, skeleton and key joint landmarks.</p>
+              <span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span>
+            </button>
+            <button class="module-card available" data-topic-open="lower-limb">
+              <span class="card-topline"><span class="module-number">03</span><span class="status-pill">Regional anatomy</span></span>
+              <h3>Lower Limb</h3>
+              <p>Regions, bones and key joint landmarks.</p>
+              <span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span>
+            </button>
+            <button class="module-card available" data-topic-open="thorax">
+              <span class="card-topline"><span class="module-number">04</span><span class="status-pill">Regional anatomy</span></span>
+              <h3>Thorax</h3>
+              <p>Thoracic wall, cavity and regional relationships.</p>
+              <span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span>
+            </button>
+            <button class="module-card available" data-topic-open="abdomen">
+              <span class="card-topline"><span class="module-number">05</span><span class="status-pill">Regional anatomy</span></span>
+              <h3>Abdomen</h3>
+              <p>Abdominal wall, peritoneum and organ regions.</p>
+              <span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span>
+            </button>
+            <button class="module-card available" data-topic-open="pelvis">
+              <span class="card-topline"><span class="module-number">06</span><span class="status-pill">Regional anatomy</span></span>
+              <h3>Pelvis &amp; Perineum</h3>
+              <p>Pelvic skeleton, cavity and perineal region.</p>
+              <span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span>
+            </button>
+            <button class="module-card available" data-topic-open="head-neck">
+              <span class="card-topline"><span class="module-number">07</span><span class="status-pill">Regional anatomy</span></span>
+              <h3>Head &amp; Neck</h3>
+              <p>Spaces, major structures and surface landmarks.</p>
+              <span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span>
+            </button>
+            <button class="module-card available" data-topic-open="neuroanatomy">
+              <span class="card-topline"><span class="module-number">08</span><span class="status-pill">Systems</span></span>
+              <h3>Neuroanatomy</h3>
+              <p>Central nervous system and key pathways.</p>
+              <span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span>
+            </button>
+            <button class="module-card available" data-topic-open="histology">
+              <span class="card-topline"><span class="module-number">09</span><span class="status-pill">Microscopic anatomy</span></span>
+              <h3>Histology</h3>
+              <p>Tissue patterns and structure-function links.</p>
+              <span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span>
+            </button>
+            <button class="module-card available" data-topic-open="embryology">
+              <span class="card-topline"><span class="module-number">10</span><span class="status-pill">Developmental anatomy</span></span>
+              <h3>Embryology</h3>
+              <p>Developmental sequences and adult anatomy.</p>
+              <span class="module-meta"><span class="text-button">Open <i data-lucide="arrow-up-right"></i></span></span>
+            </button>
+          </div>
+          <section class="topic-panel" id="topic-detail" hidden=""></section>
+        </div>
+        <footer class="app-footer"><span>Independent educational preview · Not medical advice</span><span>Medoraq · <a href="about.html">About &amp; privacy</a></span></footer>
+      </main>
+      <aside class="widgets-sidebar" id="widgets-sidebar"></aside>
+    </div>
+  </body>
+</html>
